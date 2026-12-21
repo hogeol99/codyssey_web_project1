@@ -260,6 +260,31 @@ section { scroll-margin-top: var(--header-height); }
 /* =========================================================
    6. Projects — Grid
    ========================================================= */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.filter-btn {
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.filter-btn:hover { border-color: var(--color-primary); }
+.filter-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
 /* auto-fit + minmax: 미디어 쿼리 없이 화면 폭에 맞춰 열 개수가 바뀐다 */
 .project-grid {
   display: grid;

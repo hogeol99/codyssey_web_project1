@@ -20,6 +20,7 @@ const themeToggle = document.querySelector('.theme-toggle');
 const scrollTopBtn = document.querySelector('.scroll-top');
 const typingText = document.querySelector('.typing-text');
 const projectGrid = document.querySelector('.project-grid');
+const filterBar = document.querySelector('.filter-bar');
 const contactForm = document.querySelector('.contact-form');
 const formSuccess = document.querySelector('.form-success');
 
@@ -210,6 +211,7 @@ contactForm.addEventListener('submit', (event) => {
 // =========================================================
 // 8. GitHub 프로젝트 (상태 → 렌더링 흐름 #2, #4)
 //    API 호출 → status 변경 → render
+//    필터 클릭 → filter 변경 → render
 // =========================================================
 const projectState = {
   status: 'idle',   // 'idle' | 'loading' | 'success' | 'error'
@@ -236,8 +238,29 @@ const createCard = ({ name, description, html_url, language, stargazers_count })
   </article>
 `;
 
+const getLanguages = (repos) => {
+  const languages = repos.map(({ language }) => language ?? '기타');
+  return ['All', ...new Set(languages)];              // Set 으로 중복 제거
+};
+
+const renderFilters = () => {
+  const { status, repos, filter } = projectState;
+  if (status !== 'success' || repos.length === 0) {
+    filterBar.innerHTML = '';
+    return;
+  }
+  filterBar.innerHTML = getLanguages(repos)
+    .map((lang) => `
+      <button type="button" class="filter-btn ${lang === filter ? 'active' : ''}"
+        data-language="${escapeHTML(lang)}" aria-pressed="${lang === filter}">${escapeHTML(lang)}</button>
+    `)
+    .join('');
+};
+
 const renderProjects = () => {
   const { status, repos, filter, errorMessage } = projectState;
+
+  renderFilters();
 
   if (status === 'loading') {
     projectGrid.innerHTML = `
@@ -308,6 +331,12 @@ const fetchRepos = async () => {
 // 이벤트 위임: 재시도 버튼은 innerHTML 로 새로 만들어지므로 부모(projectGrid)에 리스너를 한 번만 단다
 projectGrid.addEventListener('click', (event) => {
   if (event.target.closest('.retry-btn')) fetchRepos();
+});
+
+filterBar.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+  setProjectState({ filter: button.dataset.language });
 });
 
 fetchRepos();
