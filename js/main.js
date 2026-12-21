@@ -1,6 +1,7 @@
 // =========================================================
 // 설정값 (README에도 같은 값을 적어 두었다)
 // =========================================================
+const GITHUB_USERNAME = 'hogeol99';
 const NAV_SCROLL_THRESHOLD = 60;      // 이 값(px) 이상 스크롤하면 nav 배경 변경
 const TOP_BTN_THRESHOLD = 300;        // 이 값(px) 이상 스크롤하면 맨 위로 버튼 표시
 const OBSERVER_THRESHOLD = 0.2;       // 요소가 20% 보이면 애니메이션
@@ -18,6 +19,7 @@ const hamburger = document.querySelector('.hamburger');
 const themeToggle = document.querySelector('.theme-toggle');
 const scrollTopBtn = document.querySelector('.scroll-top');
 const typingText = document.querySelector('.typing-text');
+const projectGrid = document.querySelector('.project-grid');
 const contactForm = document.querySelector('.contact-form');
 const formSuccess = document.querySelector('.form-success');
 
@@ -204,3 +206,108 @@ contactForm.addEventListener('submit', (event) => {
   formSuccess.textContent = `${name.trim()}님, 메시지가 전송되었습니다! 곧 답장 드릴게요.`;
   contactForm.reset();
 });
+
+// =========================================================
+// 8. GitHub 프로젝트 (상태 → 렌더링 흐름 #2, #4)
+//    API 호출 → status 변경 → render
+// =========================================================
+const projectState = {
+  status: 'idle',   // 'idle' | 'loading' | 'success' | 'error'
+  repos: [],
+  filter: 'All',
+  errorMessage: '',
+};
+
+// 외부 데이터를 innerHTML 에 넣기 전에 특수문자를 바꿔서 XSS(스크립트 삽입)를 막는다
+const escapeHTML = (text) =>
+  String(text).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+
+// 저장소 객체 하나 → 카드 HTML 문자열 (구조분해 할당 + 템플릿 리터럴)
+const createCard = ({ name, description, html_url, language, stargazers_count }) => `
+  <article class="project-card">
+    <h3>${escapeHTML(name)}</h3>
+    <p>${escapeHTML(description ?? '설명이 없습니다.')}</p>
+    <div class="project-meta">
+      <span>${escapeHTML(language ?? '기타')} · ★ ${stargazers_count}</span>
+      <a class="project-link" href="${escapeHTML(html_url)}" target="_blank" rel="noopener noreferrer">보러 가기 →</a>
+    </div>
+  </article>
+`;
+
+const renderProjects = () => {
+  const { status, repos, filter, errorMessage } = projectState;
+
+  if (status === 'loading') {
+    projectGrid.innerHTML = `
+      <div class="status-box">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>로딩 중...</p>
+      </div>`;
+    return;
+  }
+
+  if (status === 'error') {
+    projectGrid.innerHTML = `
+      <div class="status-box error">
+        <p>프로젝트를 불러올 수 없습니다.</p>
+        <p>${escapeHTML(errorMessage)}</p>
+        <button type="button" class="btn retry-btn">다시 시도</button>
+      </div>`;
+    return;
+  }
+
+  const visibleRepos = filter === 'All'
+    ? repos
+    : repos.filter(({ language }) => (language ?? '기타') === filter);
+
+  if (visibleRepos.length === 0) {
+    projectGrid.innerHTML = `
+      <div class="status-box">
+        <p>표시할 프로젝트가 없습니다.</p>
+      </div>`;
+    return;
+  }
+
+  projectGrid.innerHTML = visibleRepos.map(createCard).join('');
+};
+
+// 상태를 바꾸는 함수는 항상 이 함수를 거친다 → 바꾸면 자동으로 다시 그림 (React의 setState 와 비슷)
+const setProjectState = (changes) => {
+  Object.assign(projectState, changes);
+  renderProjects();
+};
+
+const fetchRepos = async () => {
+  setProjectState({ status: 'loading', errorMessage: '' });
+
+  try {
+    const url = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+    const response = await fetch(url);
+
+    // fetch 는 403·404 도 "성공"으로 돌려준다 → 직접 검사해서 에러를 던져야 catch 로 간다
+    if (!response.ok) {
+      if (response.status === 403) throw new Error('GitHub API 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.');
+      if (response.status === 404) throw new Error(`'${GITHUB_USERNAME}' 사용자를 찾을 수 없습니다.`);
+      throw new Error(`서버 응답 오류 (${response.status})`);
+    }
+
+    const data = await response.json();
+    const repos = data.filter(({ fork }) => !fork);   // 포크한 저장소는 제외
+
+    setProjectState({ status: 'success', repos, filter: 'All' });
+  } catch (error) {
+    console.error(error);
+    // 인터넷이 끊기면 TypeError('Failed to fetch') 가 온다
+    const message = error instanceof TypeError ? '네트워크 연결을 확인해 주세요.' : error.message;
+    setProjectState({ status: 'error', errorMessage: message });
+  }
+};
+
+// 이벤트 위임: 재시도 버튼은 innerHTML 로 새로 만들어지므로 부모(projectGrid)에 리스너를 한 번만 단다
+projectGrid.addEventListener('click', (event) => {
+  if (event.target.closest('.retry-btn')) fetchRepos();
+});
+
+fetchRepos();
