@@ -3,6 +3,7 @@
 // =========================================================
 const NAV_SCROLL_THRESHOLD = 60;      // 이 값(px) 이상 스크롤하면 nav 배경 변경
 const TOP_BTN_THRESHOLD = 300;        // 이 값(px) 이상 스크롤하면 맨 위로 버튼 표시
+const OBSERVER_THRESHOLD = 0.2;       // 요소가 20% 보이면 애니메이션
 const THEME_KEY = 'theme';            // localStorage 키
 
 // =========================================================
@@ -89,3 +90,16 @@ themeToggle.addEventListener('click', () => {
 });
 
 applyTheme(theme);
+
+// =========================================================
+// 5. 스크롤 애니메이션 (IntersectionObserver)
+// =========================================================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(({ isIntersecting, target }) => {  // 구조분해 할당
+    if (!isIntersecting) return;
+    target.classList.add('visible');
+    observer.unobserve(target);                      // 한 번 나타나면 더 감시하지 않음
+  });
+}, { threshold: OBSERVER_THRESHOLD });
+
+document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
