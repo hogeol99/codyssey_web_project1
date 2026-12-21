@@ -252,6 +252,32 @@ section { scroll-margin-top: var(--header-height); }
 .social-links a:hover { text-decoration: underline; }
 
 /* =========================================================
+   9. Scroll Top 버튼 / 스크롤 애니메이션
+   ========================================================= */
+.scroll-top {
+  position: fixed;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 1.25rem;
+  box-shadow: var(--shadow-hover);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;     /* 숨겨져 있을 때 클릭 안 되게 */
+  transform: translateY(10px);
+  transition: opacity var(--transition), transform var(--transition);
+  z-index: 100;
+}
+/* JS: 스크롤 300px 이상이면 .show 추가 */
+.scroll-top.show { opacity: 1; pointer-events: auto; transform: none; }
+.scroll-top:hover { transform: translateY(-3px); }
+
+/* =========================================================
    10. 반응형 — 모바일 퍼스트 (min-width 로 덧붙이기)
    ========================================================= */
 /* 태블릿 (768px 이상): 메뉴를 가로로 보이고 햄버거는 숨김 */
