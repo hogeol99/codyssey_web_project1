@@ -5,6 +5,7 @@ const NAV_SCROLL_THRESHOLD = 60;      // 이 값(px) 이상 스크롤하면 nav 
 const TOP_BTN_THRESHOLD = 300;        // 이 값(px) 이상 스크롤하면 맨 위로 버튼 표시
 const OBSERVER_THRESHOLD = 0.2;       // 요소가 20% 보이면 애니메이션
 const THEME_KEY = 'theme';            // localStorage 키
+const TYPING_WORDS = ['프론트엔드 개발자를 꿈꿉니다', '문제 해결을 즐깁니다', 'React를 배울 준비 중입니다'];
 
 // =========================================================
 // DOM 선택 (defer 덕분에 HTML이 다 만들어진 뒤라 바로 찾을 수 있다)
@@ -16,6 +17,7 @@ const navLinks = document.querySelectorAll('.nav-link');
 const hamburger = document.querySelector('.hamburger');
 const themeToggle = document.querySelector('.theme-toggle');
 const scrollTopBtn = document.querySelector('.scroll-top');
+const typingText = document.querySelector('.typing-text');
 
 // =========================================================
 // 1. 햄버거 메뉴
@@ -103,3 +105,34 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: OBSERVER_THRESHOLD });
 
 document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+
+// =========================================================
+// 6. 타이핑 효과 (보너스)
+//    글자 하나 추가/삭제 → 잠깐 기다림 → 반복 (setTimeout 재귀)
+// =========================================================
+const startTyping = () => {
+  let wordIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  const tick = () => {
+    const word = TYPING_WORDS[wordIndex];
+    charIndex += isDeleting ? -1 : 1;
+    typingText.textContent = word.slice(0, charIndex);
+
+    let delay = isDeleting ? 50 : 110;
+    if (!isDeleting && charIndex === word.length) {
+      isDeleting = true;
+      delay = 1500;                                  // 다 쓰면 잠깐 멈춤
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      wordIndex = (wordIndex + 1) % TYPING_WORDS.length;
+      delay = 400;
+    }
+    setTimeout(tick, delay);
+  };
+
+  tick();
+};
+
+startTyping();
