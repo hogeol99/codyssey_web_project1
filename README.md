@@ -2,8 +2,8 @@
 
 순수 HTML / CSS / JavaScript로 만든 반응형 포트폴리오입니다. GitHub API로 저장소 목록을 불러와 Projects 섹션에 보여 줍니다.
 
-- **배포 URL:** GitHub Pages 배포 후 추가 예정
-- **저장소:** GitHub 업로드 후 추가 예정
+- **배포 URL:** https://hogeol99.github.io/codyssey_web_project1/
+- **저장소:** https://github.com/hogeol99/codyssey_web_project1
 
 ## 사용 기술
 - HTML5 (시맨틱 마크업)
