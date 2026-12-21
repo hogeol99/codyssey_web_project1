@@ -3,14 +3,17 @@
 // =========================================================
 const NAV_SCROLL_THRESHOLD = 60;      // 이 값(px) 이상 스크롤하면 nav 배경 변경
 const TOP_BTN_THRESHOLD = 300;        // 이 값(px) 이상 스크롤하면 맨 위로 버튼 표시
+const THEME_KEY = 'theme';            // localStorage 키
 
 // =========================================================
 // DOM 선택 (defer 덕분에 HTML이 다 만들어진 뒤라 바로 찾을 수 있다)
 // =========================================================
+const root = document.documentElement;          // <html>
 const header = document.querySelector('.header');
 const navMenu = document.querySelector('.nav-menu');
 const navLinks = document.querySelectorAll('.nav-link');
 const hamburger = document.querySelector('.hamburger');
+const themeToggle = document.querySelector('.theme-toggle');
 const scrollTopBtn = document.querySelector('.scroll-top');
 
 // =========================================================
@@ -59,3 +62,30 @@ handleScroll();   // 새로고침했을 때 이미 스크롤된 위치일 수도
 scrollTopBtn.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// =========================================================
+// 4. 다크 모드 (상태 → 렌더링 흐름 #1)
+//    클릭 → theme 상태 변경 → localStorage 저장 → data-theme 변경 → CSS 변수로 전체 색 변경
+// =========================================================
+const getInitialTheme = () => {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'light' || saved === 'dark') return saved;
+  // 보너스: 저장된 값이 없으면 시스템 설정(prefers-color-scheme)을 따른다
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+let theme = getInitialTheme();
+
+const applyTheme = (nextTheme) => {
+  root.dataset.theme = nextTheme;                    // <html data-theme="dark">
+  themeToggle.textContent = nextTheme === 'dark' ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', nextTheme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
+};
+
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';       // ① 상태 변경
+  localStorage.setItem(THEME_KEY, theme);            // ② 저장 (새로고침 후에도 유지)
+  applyTheme(theme);                                 // ③ 화면 반영
+});
+
+applyTheme(theme);
