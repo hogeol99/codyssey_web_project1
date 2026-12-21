@@ -258,6 +258,42 @@ section { scroll-margin-top: var(--header-height); }
 .skill-item:hover { transform: translateY(-2px); border-color: var(--color-primary); }
 
 /* =========================================================
+   7. Contact Form
+   ========================================================= */
+.contact-form {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.form-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+.form-group label { font-weight: 600; }
+
+.form-group input,
+.form-group textarea {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  transition: border-color var(--transition);
+}
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--color-primary); outline: none; }
+
+/* JS: 검증 실패 시 .error 추가 */
+.form-group input.error,
+.form-group textarea.error { border-color: var(--color-error); }
+
+.error-msg { min-height: 1.2em; margin: 0; font-size: 0.875rem; color: var(--color-error); }
+.form-success { margin: 0; font-weight: 600; color: var(--color-success); }
+
+.contact-form .btn { align-self: flex-start; }
+
+/* =========================================================
    8. Footer
    ========================================================= */
 .footer {

@@ -18,6 +18,8 @@ const hamburger = document.querySelector('.hamburger');
 const themeToggle = document.querySelector('.theme-toggle');
 const scrollTopBtn = document.querySelector('.scroll-top');
 const typingText = document.querySelector('.typing-text');
+const contactForm = document.querySelector('.contact-form');
+const formSuccess = document.querySelector('.form-success');
 
 // =========================================================
 // 1. 햄버거 메뉴
@@ -136,3 +138,69 @@ const startTyping = () => {
 };
 
 startTyping();
+
+// =========================================================
+// 7. 폼 검증 (상태 → 렌더링 흐름 #3)
+//    입력 → 필드별 에러 상태 계산 → 에러 메시지 표시/숨김
+// =========================================================
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// 필드 이름 → 검사 함수. 에러가 있으면 메시지, 없으면 '' 를 돌려준다
+const validators = {
+  name: (value) => (value ? '' : '이름을 입력해 주세요.'),
+  email: (value) => {
+    if (!value) return '이메일을 입력해 주세요.';
+    return EMAIL_PATTERN.test(value) ? '' : '올바른 이메일 형식이 아닙니다. (예: name@example.com)';
+  },
+  message: (value) => {
+    if (!value) return '메시지를 입력해 주세요.';
+    return value.length >= 10 ? '' : '메시지는 10자 이상 입력해 주세요.';
+  },
+};
+
+const fields = Object.keys(validators).map((name) => contactForm.elements[name]);
+
+// 렌더링: 에러 메시지를 input 바로 아래 <p> 에 표시
+const showError = (field, message) => {
+  const errorEl = document.querySelector(`#${field.id}-error`);
+  errorEl.textContent = message;
+  field.classList.toggle('error', message !== '');
+  field.setAttribute('aria-invalid', String(message !== ''));
+  if (message) {
+    field.setAttribute('aria-describedby', errorEl.id);
+  } else {
+    field.removeAttribute('aria-describedby');
+  }
+};
+
+// 상태 계산 + 렌더링, 통과 여부(true/false) 반환
+const validateField = (field) => {
+  const message = validators[field.name](field.value.trim());
+  showError(field, message);
+  return message === '';
+};
+
+fields.forEach((field) => {
+  field.addEventListener('input', () => {
+    formSuccess.textContent = '';
+    // 아직 에러가 없던 필드는 입력 중에 다그치지 않고, 에러가 난 필드만 실시간으로 다시 검사
+    if (field.classList.contains('error')) validateField(field);
+  });
+  field.addEventListener('blur', () => validateField(field));   // 칸을 벗어날 때 검사
+});
+
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();                               // 페이지 새로고침(기본 제출) 막기
+
+  const results = fields.map(validateField);            // 모든 필드 검사 (map 은 전부 실행)
+  const isValid = results.every(Boolean);
+
+  if (!isValid) {
+    fields.find((field) => field.classList.contains('error'))?.focus();
+    return;
+  }
+
+  const { value: name } = contactForm.elements.name;    // 구조분해 + 이름 바꾸기
+  formSuccess.textContent = `${name.trim()}님, 메시지가 전송되었습니다! 곧 답장 드릴게요.`;
+  contactForm.reset();
+});
