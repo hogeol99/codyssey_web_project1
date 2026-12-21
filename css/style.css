@@ -96,6 +96,78 @@ section { scroll-margin-top: var(--header-height); }
 :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 /* =========================================================
+   3. Header / Nav — Flexbox (모바일 기준)
+   ========================================================= */
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;          /* top:0; left:0; right:0 */
+  height: var(--header-height);
+  z-index: 100;
+  background: transparent;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+/* JS: 스크롤 60px 이상이면 .scrolled 추가 */
+.header.scrolled {
+  background: var(--color-header-scrolled);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;  /* 로고 왼쪽, 나머지 오른쪽 */
+  align-items: center;
+  height: 100%;
+}
+
+.nav-logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-actions { display: flex; align-items: center; gap: var(--space-sm); }
+
+.theme-toggle,
+.hamburger {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform var(--transition), background var(--transition);
+}
+.theme-toggle:hover,
+.hamburger:hover { transform: scale(1.1); }
+
+/* 모바일: 메뉴는 숨기고, .active 가 붙으면 헤더 아래로 펼친다 */
+.nav-menu {
+  display: none;
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  flex-direction: column;
+  background: var(--color-bg);
+  box-shadow: var(--shadow);
+}
+.nav-menu.active { display: flex; }
+
+.nav-link {
+  display: block;
+  padding: var(--space-md);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+.nav-link:hover { color: var(--color-primary); }
+
+/* =========================================================
    4. Hero
    ========================================================= */
 .hero {
@@ -176,3 +248,41 @@ section { scroll-margin-top: var(--header-height); }
 .social-links { display: flex; gap: var(--space-md); }
 .social-links a { text-decoration: none; font-weight: 600; }
 .social-links a:hover { text-decoration: underline; }
+
+/* =========================================================
+   10. 반응형 — 모바일 퍼스트 (min-width 로 덧붙이기)
+   ========================================================= */
+/* 태블릿 (768px 이상): 메뉴를 가로로 보이고 햄버거는 숨김 */
+@media (min-width: 768px) {
+  :root { --font-size-title: 2.25rem; }
+
+  .hamburger { display: none; }
+
+  .nav-menu {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    gap: var(--space-xs);
+    background: transparent;
+    box-shadow: none;
+    margin-left: auto;
+    margin-right: var(--space-md);
+  }
+  .nav-link { padding: var(--space-sm) var(--space-md); }
+
+  .hero-title { font-size: 3rem; }
+
+  .about-content { flex-direction: row; align-items: center; }
+}
+
+/* 데스크톱 (1024px 이상): 여백과 글자를 키움 */
+@media (min-width: 1024px) {
+  :root { --space-xl: 6rem; }
+
+  .hero { text-align: left; }
+  .hero-actions { justify-content: flex-start; }
+  .hero-title { font-size: 3.75rem; }
+
+  .about-img { width: 260px; height: 260px; }
+  .about-text { font-size: 1.1rem; }
+}
