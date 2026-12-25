@@ -2,6 +2,7 @@
 // 설정값 (README에도 같은 값을 적어 두었다)
 // =========================================================
 const GITHUB_USERNAME = 'hogeol99';
+const FORMSPREE_URL = 'https://formspree.io/f/xnpvljqb';   // 문의 폼을 받아 이메일로 보내 주는 주소
 const NAV_SCROLL_THRESHOLD = 60;      // 이 값(px) 이상 스크롤하면 nav 배경 변경
 const TOP_BTN_THRESHOLD = 300;        // 이 값(px) 이상 스크롤하면 맨 위로 버튼 표시
 const OBSERVER_THRESHOLD = 0.2;       // 요소가 20% 보이면 애니메이션
@@ -143,8 +144,9 @@ const startTyping = () => {
 startTyping();
 
 // =========================================================
-// 7. 폼 검증 (상태 → 렌더링 흐름 #3)
+// 7. 폼 검증 + 실제 전송 (상태 → 렌더링 흐름 #3, #5)
 //    입력 → 필드별 에러 상태 계산 → 에러 메시지 표시/숨김
+//    제출 → 전송 상태(보내는 중/성공/실패) → 버튼·메시지 변경
 // =========================================================
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -186,13 +188,28 @@ const validateField = (field) => {
 fields.forEach((field) => {
   field.addEventListener('input', () => {
     formSuccess.textContent = '';
+    formSuccess.classList.remove('error');
     // 아직 에러가 없던 필드는 입력 중에 다그치지 않고, 에러가 난 필드만 실시간으로 다시 검사
     if (field.classList.contains('error')) validateField(field);
   });
   field.addEventListener('blur', () => validateField(field));   // 칸을 벗어날 때 검사
 });
 
-contactForm.addEventListener('submit', (event) => {
+const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+// 렌더링: 전송 결과 메시지 (성공은 초록, 실패는 빨강)
+const showFormResult = (message, isError) => {
+  formSuccess.textContent = message;
+  formSuccess.classList.toggle('error', isError);
+};
+
+// 렌더링: 보내는 동안 버튼을 잠그고 글자를 바꿈 (두 번 누르기 방지)
+const setSending = (isSending) => {
+  submitBtn.disabled = isSending;
+  submitBtn.textContent = isSending ? '보내는 중...' : '보내기';
+};
+
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();                               // 페이지 새로고침(기본 제출) 막기
 
   const results = fields.map(validateField);            // 모든 필드 검사 (map 은 전부 실행)
@@ -203,9 +220,32 @@ contactForm.addEventListener('submit', (event) => {
     return;
   }
 
-  const { value: name } = contactForm.elements.name;    // 구조분해 + 이름 바꾸기
-  formSuccess.textContent = `${name.trim()}님, 메시지가 전송되었습니다! 곧 답장 드릴게요.`;
-  contactForm.reset();
+  const name = contactForm.elements.name.value.trim();
+  setSending(true);
+  showFormResult('', false);
+
+  try {
+    // POST = "이 데이터를 받아 줘". FormData 는 폼 안의 name 이 붙은 칸을 통째로 포장한다
+    const response = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      body: new FormData(contactForm),
+      headers: { Accept: 'application/json' },
+    });
+
+    // fetch 는 4xx·5xx 도 "성공"으로 돌려준다 → 직접 검사 (GitHub API 와 같은 함정)
+    if (!response.ok) throw new Error(`Formspree 응답 오류 (${response.status})`);
+
+    showFormResult(`${name}님, 메시지가 전송되었습니다! 곧 답장 드릴게요.`, false);
+    contactForm.reset();
+  } catch (error) {
+    console.error(error);
+    const message = error instanceof TypeError
+      ? '네트워크 연결을 확인해 주세요.'
+      : '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+    showFormResult(message, true);
+  } finally {
+    setSending(false);                                  // 성공이든 실패든 버튼을 되돌림
+  }
 });
 
 // =========================================================

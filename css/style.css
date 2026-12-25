@@ -373,6 +373,11 @@ section { scroll-margin-top: var(--header-height); }
 
 .error-msg { min-height: 1.2em; margin: 0; font-size: 0.875rem; color: var(--color-error); }
 .form-success { margin: 0; font-weight: 600; color: var(--color-success); }
+/* JS: 전송 실패 시 .error 추가 */
+.form-success.error { color: var(--color-error); }
+
+/* 보내는 중: 버튼을 잠근 모양 */
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .contact-form .btn { align-self: flex-start; }
 

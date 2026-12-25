@@ -10,13 +10,14 @@
 - CSS3 (CSS 변수, Flexbox, Grid, 미디어 쿼리)
 - JavaScript (ES6+, Fetch API, async/await, IntersectionObserver, localStorage)
 - GitHub REST API, GitHub Pages
+- Formspree (문의 폼 이메일 전송)
 
 ## 주요 기능
 - 반응형 레이아웃 (모바일 퍼스트, 브레이크포인트 768px / 1024px)
 - 햄버거 메뉴, 부드러운 스크롤, 스크롤 탑 버튼
 - 다크 모드 (localStorage 저장, 시스템 설정 감지)
 - 스크롤 애니메이션, Hero 타이핑 효과
-- 문의 폼 유효성 검사 (필수값, 이메일 형식, 메시지 10자 이상) — 화면 동작만 구현했으며 실제로 메일을 보내지는 않습니다
+- 문의 폼 유효성 검사 (필수값, 이메일 형식, 메시지 10자 이상) + Formspree로 실제 이메일 전송 (보내는 중 / 성공 / 실패 상태 표시)
 - GitHub 저장소 목록 (로딩 / 에러 / 빈 상태 처리, 언어 필터)
 
 ## 설정값
@@ -31,6 +32,7 @@
 2. API 호출 → `status`(loading/success/error) 변경 → Projects 영역 렌더링 변경
 3. 폼 입력 → 필드별 유효성 상태 변경 → 에러 메시지 표시/숨김
 4. 필터 버튼 클릭 → `filter` 상태 변경 → 프로젝트 목록 변경
+5. 폼 제출 → 전송 상태(보내는 중 / 성공 / 실패) 변경 → 버튼 잠금·결과 메시지 변경
 
 ## 스크린샷
 | 데스크톱 | 모바일 | 다크 모드 |
